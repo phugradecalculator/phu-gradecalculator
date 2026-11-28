@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Philadelphia University Grade Calculator</title>
+<meta name="description" content="Unofficial grade and average calculator for Philadelphia University, Amman, Jordan.">
+<style>
+:root{
+  --bg:#eef1f6;--panel:#fff;--ink:#14202e;--mute:#5d6b7e;--line:#dbe1ea;
+  --navy:#0e2747;--navy2:#173a66;--gold:#c8a04a;--blue:#2c6bd1;
+  --ex:#12805c;--vg:#2c6bd1;--gd:#a86a00;--ps:#7a5a99;--fl:#c0392b;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  color-scheme:light}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0b121c;--panel:#131d2b;--ink:#e7edf6;--mute:#93a1b5;--line:#25324a;
+  --ex:#3ccf9a;--vg:#6ea6ff;--gd:#e3a63c;--ps:#b68ddb;--fl:#ff7b6b;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+header.top{background:var(--navy);color:#fff;border-bottom:3px solid var(--gold)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+.brand{display:flex;align-items:center;gap:14px;padding:16px 0}
+.crest{width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;font:700 20px var(--serif);color:var(--gold)}
+.brand h1{margin:0;font:600 1.35rem var(--serif);letter-spacing:.2px}
+.brand p{margin:0;color:#b9c7dc;font-size:.85rem}
+
+.layout{display:grid;grid-template-columns:340px 1fr;gap:20px;padding:22px 18px 60px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+aside{position:sticky;top:14px;display:grid;gap:14px}
+@media (max-width:900px){aside{position:static}}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.hero{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;border:0;text-align:center}
+.gauge{position:relative;width:210px;height:210px;margin:4px auto 10px}
+.gauge svg{width:100%;height:100%}
+.gauge .mid{position:absolute;inset:0;display:grid;place-content:center}
+.gauge .num{font:600 3rem/1 var(--serif)}
+.gauge .pct{color:#b9c7dc;font-size:.85rem}
+.badge{display:inline-block;padding:4px 14px;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid var(--gold);font:600 .95rem var(--serif)}
+.prog{margin-top:16px;text-align:left}
+.prog .l{display:flex;justify-content:space-between;font-size:.85rem;color:#b9c7dc}
+.bar{height:8px;border-radius:9px;background:rgba(255,255,255,.15);margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);transition:width .5s}
+
+h2{font:600 1.1rem var(--serif);margin:0 0 12px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fields label{display:grid;gap:3px;font-size:.8rem;color:var(--mute)}
+input,select{padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg)}
+input[type=number]{width:100%}
+.hint{font-size:.8rem;color:var(--mute);margin:8px 0 0}
+.result{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--bg);border-left:3px solid var(--gold);font-size:.9rem}
+
+.ybars{display:grid;gap:8px}
+.yb{display:grid;grid-template-columns:60px 1fr 54px;gap:8px;align-items:center;font-size:.85rem}
+.yb .t{height:14px;background:var(--bg);border-radius:4px;position:relative;overflow:hidden}
+.yb .t i{position:absolute;inset:0 auto 0 0;border-radius:4px;transition:width .5s}
+.yb b{text-align:right;font-variant-numeric:tabular-nums}
+
+.sem{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:14px;overflow:hidden}
+.sem .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.sem .hd .sel{display:flex;gap:8px}
+.sem .sum{font-size:.9rem;color:var(--mute)}
+.sem .sum b{color:var(--ink);font:600 1.05rem var(--serif)}
+.cols,.course{display:grid;grid-template-columns:1fr 92px 84px 104px 32px;gap:8px;align-items:center;padding:8px 16px}
+.cols{font-size:.78rem;color:var(--mute);padding-bottom:2px}
+.course input,.course select{width:100%}
+.course .m.low{border-color:var(--fl);color:var(--fl)}
+.chip{font-size:.78rem;font-weight:600;text-align:center;border-radius:5px;padding:3px 0;border:1px solid currentColor}
+.x{border:0;background:none;color:var(--mute);cursor:pointer;font-size:1.1rem}
+.x:hover{color:var(--fl)}
+.foot{display:flex;gap:8px;padding:8px 16px 14px}
+.btn{padding:8px 14px;border-radius:7px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+.btn:hover{border-color:var(--navy2)}
+.btn.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn.dng{color:var(--fl);margin-left:auto}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.scale{width:100%;border-collapse:collapse;font-size:.88rem}
+.scale td{padding:6px 4px;border-bottom:1px solid var(--line)}
+.scale td:last-child{text-align:right;font-weight:600}
+.legal{font-size:.8rem;color:var(--mute);margin-top:20px}
+@media (max-width:640px){
+  .cols{display:none}
+  .course{grid-template-columns:1fr 1fr 32px;grid-template-areas:"n n x" "m h c"}
+  .course .n{grid-area:n}.course .m{grid-area:m}.course .h{grid-area:h}.course .chip{grid-area:c}.course .x{grid-area:x}}
+@media print{
+  header .wrap p,.actions,.foot,.x,aside .goal,.sem .sel select{display:none!important}
+  body{background:#fff;color:#000}.layout{display:block}aside{position:static}.panel,.sem{break-inside:avoid}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap brand">
+  <div class="crest" aria-hidden="true">P</div>
+  <div><h1>Philadelphia University Grade Calculator</h1>
+  <p>Amman, Jordan. Unofficial estimate based on the published grading scale.</p></div>
+</div></header>
+
+<div class="wrap layout">
+<aside>
+  <section class="panel hero" aria-live="polite">
+    <div class="gauge">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <circle cx="100" cy="100" r="86" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="12"/>
+        <circle id="arc" cx="100" cy="100" r="86" fill="none" stroke="#c8a04a" stroke-width="12" stroke-linecap="round"
+          stroke-dasharray="0 540.4" transform="rotate(-90 100 100)" style="transition:stroke-dasharray .7s ease"/>
+        <g id="ticks" stroke="#fff" stroke-width="2" opacity=".7"></g>
+      </svg>
+      <div class="mid"><div class="num" id="cum">&ndash;</div><div class="pct">cumulative average, %</div></div>
+    </div>
+    <span class="badge" id="rating">Add a mark to begin</span>
+    <div class="prog">
+      <div class="l"><span>Credit hours earned</span><span id="hrsTxt">0 / 132</span></div>
+      <div class="bar"><i id="hrsBar" style="width:0"></i></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>My study plan</h2>
+    <div class="fields">
+      <label>Hours in my plan<input type="number" id="plan" value="132" min="1"></label>
+      <label>Pass mark per course<input type="number" id="passmark" value="50" min="0" max="100"></label>
+    </div>
+    <p class="hint">132 hours is typical for a bachelor plan. Engineering, Pharmacy and Architecture can be higher. Confirm both numbers with Admission &amp; Registration.</p>
+  </section>
+
+  <section class="panel goal">
+    <h2>Goal planner</h2>
+    <div class="fields">
+      <label>Target average (%)<input type="number" id="target" value="84" min="50" max="100"></label>
+    </div>
+    <div class="result" id="goalOut">&ndash;</div>
+  </section>
+
+  <section class="panel">
+    <h2>Average by year</h2>
+    <div class="ybars" id="years"><span class="hint">No marks yet.</span></div>
+  </section>
+</aside>
+
+<main>
+  <div class="actions">
+    <button class="btn pri" id="addSem">Add semester</button>
+    <button class="btn" id="print">Print summary</button>
+  </div>
+  <div id="semesters"></div>
+
+  <section class="panel">
+    <h2>Grading scale</h2>
+    <table class="scale">
+      <tr><td>84 to 100 %</td><td style="color:var(--ex)">Excellent</td></tr>
+      <tr><td>76 to under 84 %</td><td style="color:var(--vg)">Very Good</td></tr>
+      <tr><td>68 to under 76 %</td><td style="color:var(--gd)">Good</td></tr>
+      <tr><td>60 to under 68 %</td><td style="color:var(--ps)">Pass</td></tr>
+    </table>
+    <p class="hint">Average = sum of (mark &times; credit hours) &divide; total credit hours. Normal load is 12 to 18 hours in a regular semester. For a repeated course, hours count once in the cumulative total, so delete the old attempt and keep the new one.</p>
+  </section>
+  <p class="legal">This tool is not affiliated with Philadelphia University. Your official transcript from Admission &amp; Registration is the final word. Data stays in your browser and is never uploaded.</p>
+</main>
+</div>
+
+<script>
+const KEY="pu-grades-v2",$=id=>document.getElementById(id);
+let sems=[];
+const R=a=>a>=84?["Excellent","var(--ex)"]:a>=76?["Very Good","var(--vg)"]:a>=68?["Good","var(--gd)"]:a>=60?["Pass","var(--ps)"]:["Below Pass","var(--fl)"];
+const f=n=>isFinite(n)?n.toFixed(2):"\u2013";
+const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mk=(y,t)=>({year:y,term:t,courses:[{n:"",m:"",h:3}]});
+
+function agg(cs){let w=0,h=0;cs.forEach(c=>{const m=parseFloat(c.m),x=+c.h;if(m>=0&&m<=100&&x>0){w+=m*x;h+=x}});return{w,h,a:h?w/h:NaN}}
+
+function load(){try{sems=JSON.parse(localStorage.getItem(KEY+"d"))||[]}catch(e){}
+  try{const s=JSON.parse(localStorage.getItem(KEY+"s"))||{};["plan","passmark","target"].forEach(k=>{if(s[k])$(k).value=s[k]})}catch(e){}
+  if(!sems.length)sems=[mk(1,"Fall")]}
+function save(){try{localStorage.setItem(KEY+"d",JSON.stringify(sems));
+  localStorage.setItem(KEY+"s",JSON.stringify({plan:$("plan").value,passmark:$("passmark").value,target:$("target").value}))}catch(e){}}
+
+function sumText(s){const g=agg(s.courses);return `Average <b>${f(g.a)}%</b> &nbsp;|&nbsp; ${g.h} hours`+(isFinite(g.a)?` &nbsp;|&nbsp; ${R(g.a)[0]}`:"")}
+
+function render(){
+  const pm=+$("passmark").value||0,box=$("semesters");box.innerHTML="";
+  sems.forEach((s,si)=>{
+    const d=document.createElement("section");d.className="sem";
+    d.innerHTML=`<div class="hd"><div class="sel">
+      <select aria-label="Year">${[1,2,3,4,5,6].map(y=>`<option value="${y}" ${y==s.year?"selected":""}>Year ${y}</option>`).join("")}</select>
+      <select aria-label="Term">${["Fall","Spring","Summer"].map(t=>`<option ${t==s.term?"selected":""}>${t}</option>`).join("")}</select></div>
+      <div class="sum">${sumText(s)}</div></div>
+      <div class="cols"><span>Course</span><span>Mark (%)</span><span>Hours</span><span>Result</span><span></span></div>`;
+    const [y,t]=d.querySelectorAll("select");
+    y.onchange=()=>{s.year=+y.value;render()};t.onchange=()=>{s.term=t.value;save()};
+    s.courses.forEach((c,ci)=>{
+      const r=document.createElement("div");r.className="course";
+      r.innerHTML=`<input class="n" placeholder="Course name (optional)" value="${esc(c.n)}" aria-label="Course name">
+        <input class="m" type="number" min="0" max="100" step="0.1" placeholder="e.g. 82" value="${esc(c.m)}" aria-label="Mark">
+        <select class="h" aria-label="Credit hours">${[1,2,3,4,6].map(h=>`<option value="${h}" ${h==c.h?"selected":""}>${h} hr</option>`).join("")}</select>
+        <span class="chip"></span><button class="x" title="Remove course" aria-label="Remove course">&times;</button>`;
+      const [n,m,h,chip,x]=r.children;
+      const paint=()=>{const v=parseFloat(c.m);const ok=c.m!==""&&v>=0&&v<=100;
+        m.classList.toggle("low",ok&&v<pm);
+        if(!ok){chip.textContent="";chip.style.visibility="hidden";return}
+        chip.style.visibility="visible";
+        if(v<pm){chip.textContent="Failed";chip.style.color="var(--fl)"}
+        else{const q=R(v);chip.textContent=q[0]==="Below Pass"?"Low pass":q[0];chip.style.color=q[0]==="Below Pass"?"var(--gd)":q[1]}};
+      paint();
+      n.oninput=()=>{c.n=n.value;save()};
+      m.oninput=()=>{c.m=m.value;paint();d.querySelector(".sum").innerHTML=sumText(s);totals()};
+      h.onchange=()=>{c.h=+h.value;d.querySelector(".sum").innerHTML=sumText(s);totals()};
+      x.onclick=()=>{s.courses.splice(ci,1);if(!s.courses.length)s.courses.push({n:"",m:"",h:3});render()};
+      d.appendChild(r)});
+    const ft=document.createElement("div");ft.className="foot";
+    ft.innerHTML=`<button class="btn">Add course</button><button class="btn dng">Delete semester</button>`;
+    ft.children[0].onclick=()=>{s.courses.push({n:"",m:"",h:3});render()};
+    ft.children[1].onclick=()=>{sems.splice(si,1);if(!sems.length)sems.push(mk(1,"Fall"));render()};
+    d.appendChild(ft);box.appendChild(d)});
+  totals()}
+
+function totals(){
+  const all=sems.flatMap(s=>s.courses),g=agg(all),plan=+$("plan").value||0,C=540.35;
+  $("cum").textContent=isFinite(g.a)?g.a.toFixed(2):"\u2013";
+  $("arc").setAttribute("stroke-dasharray",`${isFinite(g.a)?C*g.a/100:0} ${C}`);
+  const q=isFinite(g.a)?R(g.a):null;
+  $("rating").textContent=q?q[0]:"Add a mark to begin";
+  $("hrsTxt").textContent=`${g.h} / ${plan||"?"}`;
+  $("hrsBar").style.width=plan?Math.min(100,g.h/plan*100)+"%":"0";
+  // year bars
+  const by={};sems.forEach(s=>(by[s.year]=by[s.year]||[]).push(...s.courses));
+  const ks=Object.keys(by).sort().filter(k=>agg(by[k]).h>0);
+  $("years").innerHTML=ks.length?ks.map(k=>{const a=agg(by[k]);
+    return `<div class="yb"><span>Year ${k}</span><div class="t"><i style="width:${a.a}%;background:${R(a.a)[1]}"></i></div><b>${a.a.toFixed(1)}</b></div>`}).join(""):`<span class="hint">No marks yet.</span>`;
+  // goal planner
+  const tg=+$("target").value,left=plan-g.h;let out;
+  if(!g.h)out="Enter some marks to see what you need.";
+  else if(left<=0){out=`All ${plan} hours are counted. Your final average is <b>${f(g.a)}%</b>.`}
+  else{const need=(tg*plan-g.w)/left;
+    out=need>100?`A ${tg}% average is out of reach. The best you can reach is <b>${((g.w+100*left)/plan).toFixed(2)}%</b> if every remaining mark is 100.`
+      :need<=0?`You have already secured a ${tg}% average, even with 0 in the remaining ${left} hours.`
+      :`To finish on <b>${tg}%</b>, you need an average of <b>${need.toFixed(1)}%</b> across your remaining <b>${left}</b> hours.`}
+  $("goalOut").innerHTML=out;save()}
+
+$("addSem").onclick=()=>{const l=sems[sems.length-1],nx={Fall:["Spring",0],Spring:["Summer",0],Summer:["Fall",1]};
+  const [t,dy]=l?nx[l.term]:["Fall",0];sems.push(mk(l?Math.min(6,l.year+dy):1,t));render()};
+$("print").onclick=()=>window.print();
+$("plan").oninput=totals;$("target").oninput=totals;$("passmark").oninput=render;
+
+// gauge ticks at 60, 68, 76, 84
+[60,68,76,84].forEach(v=>{const a=(v/100*360-90)*Math.PI/180,p=(r)=>[100+r*Math.cos(a),100+r*Math.sin(a)];
+  const [x1,y1]=p(79),[x2,y2]=p(93);const l=document.createElementNS("http://www.w3.org/2000/svg","line");
+  l.setAttribute("x1",x1);l.setAttribute("y1",y1);l.setAttribute("x2",x2);l.setAttribute("y2",y2);$("ticks").appendChild(l)});
+
+load();render();
+</script>
+</body>
+</html>
